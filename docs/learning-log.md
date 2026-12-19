@@ -42,3 +42,16 @@ Entry template — copy below this line:
 - shadcn isn't a library you install: `shadcn add` copies only the components I choose into `src/components/ui/`, and that code is mine to change.
 - React has no named slots like Vue. Components like Dialog come in parts (`Dialog`, `DialogTrigger`, `DialogContent`) that I nest, and the parts share state through context.
 - Base UI's `render` prop makes a component render as another element, e.g. `<DialogTrigger render={<Button />}>`, instead of putting a `<button>` inside a `<button>`.
+
+## 2026-12-19
+
+**Issue:** #3 [L1] Define the Application type and status enum
+
+**Learned:**
+
+- TypeScript's `enum` is a compile error here because Vite sets `erasableSyntaxOnly` in `tsconfig.app.json`. `enum` is one of the few TS features that outputs real JavaScript, so I used a string union instead (`'applied' | 'interview' | ...`), which only exists during type-checking.
+- A union is like a PHP 8.1 backed enum without the runtime part. If I need to loop over the statuses later (e.g. for a `<select>`), I can write an `as const` array and derive the type with `(typeof arr)[number]`.
+- I stored `dateApplied` as an ISO string, not a `Date`, because a `Date` doesn't survive `JSON.stringify` / `JSON.parse` (it comes back as a string).
+- `field?: type` makes a field optional. I made `link` optional and kept salary required.
+- `tsc` passing doesn't prove a type is right. My typo (`dateAppliied`) and a missing `role` field still compiled, because nothing used the type yet.
+- With `verbatimModuleSyntax`, I need `import type { Application } from '@/types'` when importing types.
