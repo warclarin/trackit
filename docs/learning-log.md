@@ -55,3 +55,18 @@ Entry template — copy below this line:
 - `field?: type` makes a field optional. I made `link` optional and kept salary required.
 - `tsc` passing doesn't prove a type is right. My typo (`dateAppliied`) and a missing `role` field still compiled, because nothing used the type yet.
 - With `verbatimModuleSyntax`, I need `import type { Application } from '@/types'` when importing types.
+
+## 2026-12-20
+
+**Issue:** #4 [L1] Set up React Router with list, board and detail pages
+
+**Learned:**
+
+- React Router v8 removed `react-router-dom`. Everything comes from `react-router`, except `RouterProvider`, which the docs import from `react-router/dom`.
+- `createBrowserRouter` runs once at module level (in `src/router.tsx`), not inside a component, like `createRouter()` in Vue's `router/index.ts`.
+- A parent route's `element` plus `<Outlet />` is the same as `App.vue` with `<router-view />`. When I forgot `element: <Layout />`, the pages still rendered but without the nav, because a parent with no `element` just renders its child.
+- `index: true` is the child that renders at the parent's exact path, like a `path: ''` child in Vue Router. Child paths are relative (`'board'`, not `'/board'`).
+- The 404 is `path: '*'`, which matches any URL no other route matched. A `/not-found` route only matches that exact URL. I put `*` inside the layout's children so the 404 page keeps the nav.
+- `NavLink`'s `className` can be a function that gets `{ isActive }`. With `cn()`, `isActive && 'font-bold'` works because `cn` skips falsy values.
+- `<NavLink to="/">` is only active at `/`, so it doesn't need `end`. Vue Router has no such exception. `end` matters for other parents, e.g. `/tasks` stays active on `/tasks/123` unless it has `end`.
+- `useParams()` returns `string | undefined` for `:id`, even though the route always contains it.
