@@ -1,7 +1,10 @@
 import { configureStore } from '@reduxjs/toolkit'
+import applicationsReducer from '@/store/applicationsSlice'
 
 export const store = configureStore({
-  reducer: {},
+  reducer: {
+    applications: applicationsReducer,
+  },
 })
 
 // Infer the `RootState`, `AppDispatch`, and `AppStore` types from the store itself
