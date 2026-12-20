@@ -70,3 +70,18 @@ Entry template — copy below this line:
 - `NavLink`'s `className` can be a function that gets `{ isActive }`. With `cn()`, `isActive && 'font-bold'` works because `cn` skips falsy values.
 - `<NavLink to="/">` is only active at `/`, so it doesn't need `end`. Vue Router has no such exception. `end` matters for other parents, e.g. `/tasks` stays active on `/tasks/123` unless it has `end`.
 - `useParams()` returns `string | undefined` for `:id`, even though the route always contains it.
+
+## 2026-12-20
+
+**Issue:** #5 [L1] Create Redux Toolkit store and applications slice
+
+**Learned:**
+
+- A slice is like a namespaced Vuex module: `name` is the namespace, `initialState` is `state`, and `reducers` are like mutations (synchronous, `(state, payload)`). Unlike Pinia, where each `defineStore` is its own store, every slice is combined into one store, so I read state from the root with `s.applications.items`.
+- `createSlice` generates the action creators, so I call `dispatch(add(x))` instead of `commit('applications/add', x)` with a string I could misspell.
+- I derive `RootState` and `AppDispatch` from the store with `typeof` rather than writing them by hand, then make typed hooks with `useSelector.withTypes<RootState>()`. Plain `useSelector` doesn't know the state's shape.
+- With an empty `reducer: {}`, Redux logs "Store does not have a valid reducer" with `console.error`. It appears in the browser console, not the terminal running Vite, so I didn't see it at first.
+- Reducers must be pure, so `nanoid()` can't go inside one. A `prepare` callback runs when `add(...)` is called, adds the `id` to the payload, and the reducer only receives the finished action. Callers now pass `Omit<Application, 'id'>`.
+- Immer gives the reducer a draft, which is a Proxy like in Vue 3, but here it records the changes and builds a new state object from them. `state.items = state.items.filter(...)` works because it changes a property of the draft. `state = ...` would only rebind a local variable. `find()` returns a draft too, so `application.status = ...` is recorded.
+- `{ items: [] } as ApplicationsState` is a cast and would also accept `{}`. `const initialState: ApplicationsState = ...` actually checks the type.
+- Actions belong in the slice file, not re-exported from `store/index.ts`. The store imports the slices, so a slice importing from `@/store` would create a circular import.
