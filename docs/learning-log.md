@@ -85,3 +85,18 @@ Entry template — copy below this line:
 - Immer gives the reducer a draft, which is a Proxy like in Vue 3, but here it records the changes and builds a new state object from them. `state.items = state.items.filter(...)` works because it changes a property of the draft. `state = ...` would only rebind a local variable. `find()` returns a draft too, so `application.status = ...` is recorded.
 - `{ items: [] } as ApplicationsState` is a cast and would also accept `{}`. `const initialState: ApplicationsState = ...` actually checks the type.
 - Actions belong in the slice file, not re-exported from `store/index.ts`. The store imports the slices, so a slice importing from `@/store` would create a circular import.
+
+## 2026-12-21
+
+**Issue:** #6 [L1] Persist applications to localStorage
+
+**Learned:**
+
+- Redux state only lives in memory, so a refresh wipes it. Persisting it takes two parts: load once when the store is created, and save after every change. This is what `vuex-persistedstate` does for Vuex.
+- `preloadedState` in `configureStore` replaces the slice's `initialState`. It runs before React renders, so the first render already has the data. Loading in a `useEffect` would render an empty list first.
+- `store.subscribe()` runs after every dispatch, even if nothing changed, unlike Vue's `watch`. The callback gets no arguments, so I call `store.getState()` inside it, and pass only `.applications` because it returns the whole root state.
+- Saving can't go in a reducer because writing to `localStorage` is a side effect and reducers must be pure.
+- My first `loadApplications()` returned `[]` when nothing was saved, but the slice's state is `{ items: [] }`, so the first `add` would have crashed. TypeScript missed it because `JSON.parse` returns `any`, which made the whole function return `any`. Adding the return type `ApplicationsState` makes it an error.
+- The return type doesn't check what is really in `localStorage`. The parsed data is still trusted.
+- `JSON.parse` throws on corrupted data, unlike PHP's `json_decode`, which returns `null` by default. Without `try/catch` the store would fail to load and the page would be blank.
+- `loadApplications()` can't return `RootState`, because `RootState` is derived from the store and the store now depends on that function, which makes the type circular.
