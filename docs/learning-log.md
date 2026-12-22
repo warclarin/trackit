@@ -100,3 +100,19 @@ Entry template — copy below this line:
 - The return type doesn't check what is really in `localStorage`. The parsed data is still trusted.
 - `JSON.parse` throws on corrupted data, unlike PHP's `json_decode`, which returns `null` by default. Without `try/catch` the store would fail to load and the page would be blank.
 - `loadApplications()` can't return `RootState`, because `RootState` is derived from the store and the store now depends on that function, which makes the type circular.
+
+## 2026-12-22
+
+**Issue:** #7 [L1] Add / edit application form with React Hook Form + Zod
+
+**Learned:**
+
+- A Zod schema is like the rules in a Laravel `FormRequest`, and React Hook Form is like VeeValidate. `zodResolver` connects them. `useForm<ApplicationFormValues>()` alone only gives types, which don't exist at runtime, so nothing was validated until I added the resolver.
+- `z.infer` derives the form type from the schema, so I don't write it twice. `ApplicationFormValues` has no `id` because a new application doesn't have one yet, while `Application` is a saved one.
+- An empty input gives `''`, not `undefined`. An optional link needs `.or(z.literal(''))`, and required text needs `.min(1)`. Plain `z.url()` also accepts `javascript:` links, so I limit the protocol to http(s).
+- An empty number input with `valueAsNumber` gives `NaN`, which `z.number()` rejects. `z.coerce.number()` would turn it into `0`.
+- `refine` on the whole object compares two fields, and `path` chooses which one shows the error. `deps: ['salaryMax']` re-checks the maximum when the minimum changes, otherwise the old error stays.
+- `register` works on native inputs. The Base UI `Select` isn't one, so it needs `Controller`, with `value` and `onValueChange` doing the job of `v-model`.
+- `Controller` without `control` looks for a `FormProvider` and crashed with "Cannot read properties of undefined (reading 'array')". TypeScript missed it because `control` is optional.
+- The form takes an `onSubmit` prop, like `emit('submit', values)`, instead of dispatching itself. That lets the same form dispatch `add` for create and `update` for edit.
+- `dispatch(add(values))` is like Vuex's `commit`. Calling `add(values)` alone only creates the action object and changes nothing.
