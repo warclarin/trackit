@@ -12,6 +12,7 @@ import { add } from '@/store/applicationsSlice'
 import type { ApplicationFormValues } from '@/schemas/application'
 import { Button } from '@/components/ui/button'
 import EditApplicationDialog from '@/components/EditApplicationDialog'
+import DeleteApplicationDialog from '@/components/DeleteApplicationDialog'
 
 function ApplicationsListPage() {
   const [open, setOpen] = useState(false)
@@ -43,6 +44,7 @@ function ApplicationsListPage() {
           <li key={application.id}>
             {application.role} at {application.company}
             <EditApplicationDialog application={application} />
+            <DeleteApplicationDialog application={application} />
           </li>
         ))}
       </ul>
