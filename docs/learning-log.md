@@ -116,3 +116,17 @@ Entry template — copy below this line:
 - `Controller` without `control` looks for a `FormProvider` and crashed with "Cannot read properties of undefined (reading 'array')". TypeScript missed it because `control` is optional.
 - The form takes an `onSubmit` prop, like `emit('submit', values)`, instead of dispatching itself. That lets the same form dispatch `add` for create and `update` for edit.
 - `dispatch(add(values))` is like Vuex's `commit`. Calling `add(values)` alone only creates the action object and changes nothing.
+
+## 2026-12-27
+
+**Issue:** #8 [L1] Delete application with confirmation
+
+**Learned:**
+
+- `AlertDialog` fits a delete better than `Dialog`. Clicking outside doesn't close it, so I have to choose Cancel or Delete, and screen readers announce it as an alert.
+- It isn't like `window.confirm()`, which returns true or false. The delete code goes in the confirm button's `onClick`.
+- `onClick={dispatch(remove(id))}` would run during render and delete the item straight away. `onClick` needs a function, so I pass `handleDelete`. Vue's `@click="remove(id)"` wraps the call for me, but JSX doesn't.
+- In the Base UI version, `AlertDialogCancel` closes the dialog but `AlertDialogAction` is only a styled button. I didn't need to close it myself, because removing the item from the store unmounts its `<li>`, and the dialog inside it goes too.
+- That is why this dialog has no `useState`, while the edit dialog does: its `<li>` is still there after saving, so my code has to close it.
+- Passing `open` and `onOpenChange` makes a component controlled, a bit like `v-model:open` in Vue. Without them, the dialog keeps track of its own state.
+- The shadcn example text still said "delete your account from our servers". Lint, `tsc` and the build all passed with it, so copied text needs reading.
